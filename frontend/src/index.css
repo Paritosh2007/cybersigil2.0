@@ -1,0 +1,383 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Per-track accent pair. lib/fx.js rewrites these on every track change. */
+@property --accent {
+  syntax: "<number>+";
+  inherits: true;
+  initial-value: 255 32 72;
+}
+@property --accent2 {
+  syntax: "<number>+";
+  inherits: true;
+  initial-value: 168 85 255;
+}
+@property --ang {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+:root {
+  --obsidian: #050505;
+  --glass: #0d0d0f;
+  --line: rgba(220, 225, 235, 0.14);
+  --chrome: #e8ecf2;
+  --accent: 255 32 72;
+  --accent2: 168 85 255;
+  transition: --accent 0.9s ease, --accent2 0.9s ease;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+button,
+a,
+[role="button"],
+[role="slider"] {
+  touch-action: manipulation;
+}
+body {
+  overscroll-behavior: none;
+}
+@media (pointer: coarse) {
+  body {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  input {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+}
+
+body {
+  background: var(--obsidian);
+  color: var(--chrome);
+  font-family: "Syne", system-ui, sans-serif;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: rgb(var(--accent) / 0.9);
+  color: #050505;
+}
+
+/* thin chrome scrollbars that catch the accent on hover */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(220, 225, 235, 0.25) transparent;
+}
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgba(220, 225, 235, 0.22);
+  border-radius: 999px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--accent) / 0.7);
+}
+
+:focus-visible {
+  outline: 1px solid rgb(var(--accent));
+  outline-offset: 2px;
+}
+input:focus-visible {
+  outline: none; /* inputs already show an accent underline / border */
+}
+
+@layer components {
+  /* No backdrop-filter anywhere: it re-blurs everything behind it every frame. A near-opaque
+     panel looks the same on a #050505 page and costs nothing. */
+  .glass {
+    background: rgba(13, 13, 15, 0.92);
+    border: 1px solid rgba(220, 225, 235, 0.14);
+  }
+  .glass-solid {
+    background: #0d0d0f;
+    border: 1px solid rgba(220, 225, 235, 0.14);
+  }
+  .chrome-text {
+    background: linear-gradient(180deg, #ffffff 0%, #e8ecf2 38%, #7d8596 62%, #e8ecf2 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .meta {
+    @apply font-mono text-[10px] uppercase tracking-[0.18em] text-chrome/50;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center rounded-full border border-line p-2 text-chrome/75 transition hover:border-accent/60 hover:bg-accent/10 hover:text-white;
+  }
+  .btn-ghost[data-on="true"] {
+    @apply border-accent/70 text-white;
+    box-shadow: 0 0 14px rgb(var(--accent) / 0.35);
+  }
+  .btn-chrome {
+    @apply inline-flex items-center gap-2 rounded-full px-5 py-2 font-display text-xs font-bold uppercase tracking-[0.2em] text-black transition hover:brightness-110;
+    background: linear-gradient(135deg, #ffffff 0%, #b9c0cc 45%, #f2f5f9 70%, #8a93a3 100%);
+    box-shadow: 0 0 22px rgb(var(--accent) / 0.22);
+  }
+  .btn-chrome:hover {
+    box-shadow: 0 0 30px rgb(var(--accent) / 0.55);
+  }
+  .btn-outline {
+    @apply inline-flex items-center gap-2 rounded-full border border-line px-5 py-2 font-display text-xs font-bold uppercase tracking-[0.2em] text-chrome/85 transition hover:border-accent/70 hover:text-white;
+  }
+  .btn-outline:hover {
+    box-shadow: 0 0 20px rgb(var(--accent) / 0.3), inset 0 0 14px rgb(var(--accent) / 0.12);
+  }
+  .field {
+    @apply w-full border-0 border-b border-line bg-transparent px-1 py-3 font-sans text-2xl text-chrome outline-none transition placeholder:text-chrome/25 focus:border-accent/80;
+  }
+}
+
+/* ------------------------------------------------------------ glitch text -- */
+/* <span class="glitch" data-text="same text">  — hover (or .glitch-once on mount) tears the
+   title into accent / accent2 ghosts. Pure CSS, no JS, no layout cost. */
+.glitch {
+  position: relative;
+  display: inline-block;
+}
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  white-space: inherit;
+}
+.glitch::before {
+  color: rgb(var(--accent));
+}
+.glitch::after {
+  color: rgb(var(--accent2));
+}
+.glitch:hover::before,
+.glitch-once::before {
+  animation: glitch-a 0.5s steps(1, end) var(--gd, 0s) 1;
+}
+.glitch:hover::after,
+.glitch-once::after {
+  animation: glitch-b 0.5s steps(1, end) var(--gd, 0s) 1;
+}
+@keyframes glitch-a {
+  0% { opacity: 1; transform: translate(-3px, 0); clip-path: inset(10% 0 62% 0); }
+  20% { opacity: 1; transform: translate(4px, 1px); clip-path: inset(55% 0 12% 0); }
+  40% { opacity: 1; transform: translate(-2px, -1px); clip-path: inset(30% 0 40% 0); }
+  60% { opacity: 1; transform: translate(3px, 0); clip-path: inset(70% 0 5% 0); }
+  80% { opacity: 1; transform: translate(-4px, 1px); clip-path: inset(2% 0 80% 0); }
+  100% { opacity: 0; transform: none; clip-path: inset(0); }
+}
+@keyframes glitch-b {
+  0% { opacity: 1; transform: translate(3px, 1px); clip-path: inset(60% 0 8% 0); }
+  25% { opacity: 1; transform: translate(-4px, 0); clip-path: inset(15% 0 55% 0); }
+  50% { opacity: 1; transform: translate(2px, -1px); clip-path: inset(45% 0 30% 0); }
+  75% { opacity: 1; transform: translate(-3px, 1px); clip-path: inset(5% 0 75% 0); }
+  100% { opacity: 0; transform: none; clip-path: inset(0); }
+}
+
+/* ------------------------------------------- active card: orbiting thorn border -- */
+.sigil-border {
+  position: relative;
+}
+.sigil-border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  z-index: 2;
+  background: conic-gradient(
+    from var(--ang),
+    rgb(var(--accent)),
+    transparent 28%,
+    rgb(var(--accent2)) 52%,
+    transparent 78%,
+    rgb(var(--accent))
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: ang-spin 3.2s linear infinite;
+}
+@keyframes ang-spin {
+  to {
+    --ang: 360deg;
+  }
+}
+
+/* active row: accent spine + faint wash instead of a blurred glass panel */
+.row-active {
+  background: linear-gradient(90deg, rgb(var(--accent) / 0.16), rgb(var(--accent2) / 0.04) 60%, transparent);
+  box-shadow: inset 2px 0 0 rgb(var(--accent));
+}
+
+/* ------------------------------------------------------------------ card tilt -- */
+.tilt {
+  transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.18s ease-out, border-color 0.2s, box-shadow 0.25s;
+  will-change: transform;
+}
+.tilt:hover {
+  border-color: rgb(var(--accent) / 0.65);
+  box-shadow: 0 10px 30px -8px rgb(var(--accent) / 0.45);
+}
+.tilt-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.22), transparent 55%);
+}
+.group:hover .tilt-glare {
+  opacity: 1;
+}
+
+/* --------------------------------------------------------------- shimmer / EQ -- */
+.shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 32%, rgb(var(--accent) / 0.22) 50%, transparent 68%);
+  transform: translateX(-110%);
+  animation: sweep 3.4s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes sweep {
+  to {
+    transform: translateX(110%);
+  }
+}
+
+.eq-bar {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: eq 0.9s ease-in-out infinite;
+}
+@keyframes eq {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+/* heart-seal burst */
+.burst i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1.5px;
+  height: 7px;
+  margin: -3.5px 0 0 -0.75px;
+  background: rgb(var(--accent));
+  opacity: 0;
+  animation: shard 0.6s ease-out forwards;
+}
+.burst i:nth-child(even) {
+  background: rgb(var(--accent2));
+}
+@keyframes shard {
+  from {
+    opacity: 1;
+    transform: rotate(var(--a)) translateY(-5px);
+  }
+  to {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(-19px) scaleY(0.2);
+  }
+}
+
+/* ---------------------------------------------------------- hero + backdrops -- */
+.scanlines::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px);
+  mix-blend-mode: screen;
+}
+.hero-bg {
+  background: radial-gradient(520px 320px at 85% 40%, rgb(var(--accent) / 0.2), transparent 70%),
+    radial-gradient(420px 300px at 10% 110%, rgb(var(--accent2) / 0.16), transparent 70%), #08080a;
+}
+
+.corner-pulse {
+  animation: cpulse 3.4s ease-in-out infinite;
+}
+@keyframes cpulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* boot sigil draw-in */
+.draw path,
+.draw circle {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 1.15s cubic-bezier(0.6, 0, 0.2, 1) forwards;
+}
+.draw path:nth-child(2) { animation-delay: 0.12s; }
+.draw path:nth-child(3) { animation-delay: 0.24s; }
+.draw path:nth-child(4) { animation-delay: 0.36s; }
+.draw circle { animation-delay: 0.1s; }
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.orbit-a { animation: spin 38s linear infinite; }
+.orbit-b { animation: spin 26s linear infinite reverse; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+input[type="range"],
+input[type="checkbox"] {
+  accent-color: rgb(var(--accent));
+}
+
+.noise::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(1200px 600px at 70% -10%, rgb(var(--accent2) / 0.09), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgb(var(--accent) / 0.09), transparent 60%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

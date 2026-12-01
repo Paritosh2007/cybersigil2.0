@@ -1,0 +1,13 @@
+{
+  "appId": "app.cybersigil.mobile",
+  "appName": "CYBERSIGIL",
+  "webDir": "www",
+  "backgroundColor": "#050505",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

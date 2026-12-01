@@ -1,0 +1,59 @@
+# Builds the Windows installer and the Android APK and attaches both to a GitHub Release.
+#   - Push a tag like v1.2.0  ->  builds, then publishes a Release with both files
+#   - Or: Actions > Build & release > Run workflow  ->  builds, files are under the run's "Artifacts"
+# Re-run it whenever yt-dlp breaks to ship a fresh streaming engine.
+name: Build & release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: cmd /c "BUILD-INSTALLER.bat"
+        env: { CI: "true" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: desktop/release/*.exe
+          if-no-files-found: error
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: bash mobile/build-android.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: mobile/CYBERSIGIL-android-*.apk
+          if-no-files-found: error
+
+  release:
+    needs: [windows, android]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: dist, merge-multiple: true }
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true

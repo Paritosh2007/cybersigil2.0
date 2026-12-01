@@ -1,0 +1,13 @@
+node_modules/
+backend/.venv/
+backend/.buildenv/
+__pycache__/
+desktop/_pyi*/
+desktop/backend-bin/
+desktop/release/
+frontend/dist/
+mobile/android/
+mobile/www/
+mobile/*.apk
+*.log
+.DS_Store

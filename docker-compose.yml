@@ -1,0 +1,13 @@
+services:
+  cybersigil:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - cybersigil-data:/data
+    environment:
+      # Set a key if this is reachable by anyone else. The Android app asks for it.
+      CYBERSIGIL_TOKEN: ""
+    restart: unless-stopped
+volumes:
+  cybersigil-data:

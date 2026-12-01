@@ -1,0 +1,17 @@
+{
+  "name": "cybersigil-android",
+  "private": true,
+  "version": "1.3.0",
+  "description": "CYBERSIGIL Android shell (Capacitor). The UI is bundled in the APK; audio comes from your CYBERSIGIL server.",
+  "scripts": {
+    "build": "bash build-android.sh"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^6.2.0"
+  }
+}

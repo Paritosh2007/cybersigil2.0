@@ -1,0 +1,75 @@
+{
+  "name": "cybersigil-desktop",
+  "version": "1.3.0",
+  "private": true,
+  "description": "CYBERSIGIL desktop shell",
+  "main": "main.js",
+  "scripts": {
+    "build-ui": "npm --prefix ../frontend install && npm --prefix ../frontend run build",
+    "start": "electron .",
+    "app": "npm run build-ui && electron .",
+    "dist": "electron-builder --win --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "author": "CYBERSIGIL",
+  "build": {
+    "appId": "app.cybersigil.desktop",
+    "productName": "CYBERSIGIL",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "package.json",
+      "build/icon.png"
+    ],
+    "extraResources": [
+      {
+        "from": "../backend",
+        "to": "backend",
+        "filter": [
+          "main.py",
+          "requirements.txt"
+        ]
+      },
+      {
+        "from": "../frontend/dist",
+        "to": "frontend/dist"
+      },
+      {
+        "from": "backend-bin",
+        "to": "backend-bin"
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "artifactName": "CYBERSIGIL-Setup-${version}.exe"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "icon": "build/icon.png",
+      "category": "Audio"
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "icon": "build/icon.png",
+      "category": "public.app-category.music"
+    }
+  }
+}
